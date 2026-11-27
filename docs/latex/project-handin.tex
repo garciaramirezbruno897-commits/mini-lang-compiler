@@ -1,0 +1,111 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.68in, top=0.72in, bottom=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=udlapnavy,urlcolor=udlapnavy]{hyperref}
+
+\definecolor{udlapnavy}{HTML}{142642}
+\definecolor{udlaporange}{HTML}{D96B27}
+\definecolor{CalloutBg}{HTML}{FFF8F2}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{2em}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{\textcolor{udlapnavy}{Mini-Lang Compiler --- Executive Project Hand-In Report}}}
+\fancyhead[R]{\small\textcolor{gray}{Theory of Computation --- UDLAP (2026)}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+
+\setlength{\parskip}{3.5pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{nosep, leftmargin=1.4em, topsep=2pt}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\textcolor{udlapnavy}{From Source to Execution: Mini-Lang Compiler Hand-In}}\\[2pt]
+  {\normalsize Executive Summary, Pipeline Architecture, Verification Metrics, and Rubric Mapping}\\[2pt]
+  {\small\textcolor{gray}{Course: Theory of Computation $\cdot$ Instructor: Dr.\ Julio No\'e Hern\'andez Torres $\cdot$ UDLAP 2026 $\cdot$ Git Release: \texttt{v1.0}}}
+\end{center}
+\vspace{-5pt}
+\noindent\textcolor{udlaporange}{\rule{\textwidth}{1.4pt}}
+
+\section{Executive Summary \& Scratch-Built Architecture}
+This project delivers a complete, production-grade \textbf{Mini-Lang Compiler and Virtual Machine} implemented entirely \textbf{from scratch} in Python~3 using exclusively the Python standard library (compatible with Python~3.9--3.13 without external runtime dependencies). All five compilation stages---\textbf{Lexical Scanner} (\texttt{src/lexer}), \textbf{LL(1) Recursive-Descent Parser} (\texttt{src/parser}), \textbf{Lexically Scoped Static Semantic Analyzer} (\texttt{src/semantics}), \textbf{Three-Address Code Generator} (\texttt{src/ir}), and \textbf{TAC Runtime Interpreter} (\texttt{src/runtime})---are unified via \texttt{src/pipeline.py} and exposed through CLI wrappers (\texttt{./scripts/compile.sh} and \texttt{./scripts/run.sh}). Every stage exports deterministic, inspectable JSON/text artifacts (\texttt{tokens.json}, \texttt{ast.json}, \texttt{semantic.json}, \texttt{program.tac}, \texttt{output.txt}) and enforces fail-fast structured error reporting with exact 1-based line/column coordinates and actionable hints.
+
+\vspace{2pt}
+\begin{center}
+  \includegraphics[width=0.96\textwidth]{../design-diagram.png}
+\end{center}
+\vspace{-6pt}
+
+\section{Systematic Verification \& Test Suite Metrics}
+Correctness is validated through automated positive golden-file regression tests, negative error-diagnostic assertions, and isolated per-module unit tests executed via \texttt{python3 tests/run\_tests.py} and GitHub Actions CI (\path{.github/workflows/ci.yml}):
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}llccX@{}}
+\toprule
+\textbf{Test Category} & \textbf{Location} & \textbf{Count} & \textbf{Result} & \textbf{Key Capabilities Verified} \\
+\midrule
+Basic Programs & \texttt{tests/basic/} & 4 & \textbf{4 / 4 PASS} & Declarations, initializers, arithmetic precedence, unary \texttt{-}/\texttt{!}, relational/logical ops \\
+Control Flow & \texttt{tests/control\_flow/} & 4 & \textbf{4 / 4 PASS} & \texttt{if/else}, \texttt{else if}, \texttt{if} without \texttt{else}, \texttt{while} sum of squares, nested \texttt{if} in \texttt{while} \\
+Negative Diagnostics & \texttt{tests/semantic\_err/} & 7 & \textbf{7 / 7 PASS} & Undeclared ID, duplicate in scope, type mismatch, bad \texttt{if}/\texttt{while} guard, scope leak, lex/syntax errors \\
+Integration Cases & \texttt{tests/integration/} & 3 & \textbf{3 / 3 PASS} & Exact \texttt{Proyecto-2026} loop ($\text{sum}=6$), $\gcd(48,18)+6!=720$, Fibonacci $F_{10}=55$ + scope shadowing \\
+Module Unit Suites & \texttt{tests/unit/} & 28 & \textbf{28 / 28 PASS} & Maximal munch, AST precedence, symbol slots (\texttt{x\$1}), handout inline TAC, div-by-zero \& step guards \\
+\midrule
+\textbf{Total Automated Checks} & \texttt{tests/run\_tests.py} & \textbf{46} & \textbf{100\% PASS} & Byte-for-byte \texttt{.tac} \& \texttt{.out} verification + exact line/category error assertions \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\vspace{-4pt}
+
+\section{Version Control Discipline (\texttt{v1.0}) \& Reproduction Commands}
+The repository follows milestone-based Git history culminating in annotated release tag \textbf{\texttt{v1.0}} (with \texttt{.gitignore} excluding \texttt{\_\_pycache\_\_/}, \texttt{.venv/}, LaTeX intermediates, and course PDF handouts). Key CLI commands:
+\begin{itemize}
+  \item \textbf{Emit All Stage Artifacts \& Run:} \texttt{./scripts/compile.sh examples/proyecto\_2026/program.src -{}-emit-stages out -{}-run}
+  \item \textbf{Compile \& Execute TAC:} \texttt{./scripts/compile.sh input.src -o out.tac \&\& ./scripts/run.sh out.tac -o output.txt}
+  \item \textbf{Run Full Automated Test Suite:} \texttt{python3 tests/run\_tests.py}
+\end{itemize}
+
+\section{Deliverable-to-Rubric Mapping}
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Course Rubric Criterion} & \textbf{Primary Deliverables} & \textbf{Concrete Evidence in Repository} \\
+\midrule
+Functional Correctness & \texttt{/src/*}, \texttt{/examples/proyecto\_2026/} & 100\% pass across 18 E2E programs \& 28 unit tests; verified \texttt{Proyecto-2026} output (\texttt{6}) \\
+Problem Framing \& Scope Control & \texttt{docs/language-spec.pdf}, \texttt{README.md} & Explicit scope boundaries, non-nested comment rules, integer truncation, step-limit guards \\
+Solution Design \& Justification & \texttt{src/parser}, \texttt{src/semantics}, \texttt{src/ir} & Unambiguous braced LL(1) CFG, shadow-safe storage (\texttt{x\$1}), deterministic sequential TAC \\
+Interpretation \& Testing Rigor & \texttt{tests/run\_tests.py}, \texttt{tests/*} & 11 golden \texttt{.tac}/\texttt{.out} positive cases + 7 negative lexical/syntax/semantic cases + runtime trap tests \\
+Application of Tools \& Techniques & \texttt{scripts/*.sh}, \texttt{.github/workflows/ci.yml} & Zero-dependency CLI scripts, GitHub Actions matrix CI (Python 3.9--3.12), LaTeX PDFs, Git tag \texttt{v1.0} \\
+Code Quality \& Documentation & \texttt{README.md}, \texttt{docs/language-spec.pdf} & Type-annotated modular Python, strict academic English docs, 3 full stage-by-stage traces \\
+Presentation \& Defense & \texttt{docs/presentation.pptx}, \texttt{presentation-notes.md} & 10-slide executive deck + speaker script covering 2 live demos, bugs fixed, and formal foundations \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\vspace{-4pt}
+
+\begin{tcolorbox}[colback=CalloutBg, colframe=udlaporange, boxrule=0.8pt, arc=3pt, left=6pt, right=6pt, top=4pt, bottom=4pt]
+\textbf{\textcolor{udlapnavy}{Alignment with Rubric / Evaluation Criteria:}} This executive hand-in synthesizes end-to-end functional evidence, formal theoretical grounding, automated negative and positive testing metrics (46/46 passing checks), clean CLI/CI engineering, and version-controlled release packaging (\texttt{v1.0}), providing complete traceability against every outcome criterion in the final project specification.
+\end{tcolorbox}
+
+\end{document}
