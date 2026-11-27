@@ -1,0 +1,280 @@
+{
+  "status": "PASSED",
+  "summary": {
+    "undeclared_variables": 0,
+    "duplicate_declarations": 0,
+    "type_errors": 0,
+    "invalid_conditions": 0
+  },
+  "symbol_table": [
+    {
+      "name": "x",
+      "type": "int",
+      "scope": "global",
+      "scope_depth": 0,
+      "storage_name": "x",
+      "line": 1,
+      "column": 1
+    },
+    {
+      "name": "sum",
+      "type": "int",
+      "scope": "global",
+      "scope_depth": 0,
+      "storage_name": "sum",
+      "line": 2,
+      "column": 1
+    },
+    {
+      "name": "ok",
+      "type": "bool",
+      "scope": "global",
+      "scope_depth": 0,
+      "storage_name": "ok",
+      "line": 3,
+      "column": 1
+    }
+  ],
+  "annotated_ast": {
+    "node": "Program",
+    "statements": [
+      {
+        "node": "VariableDeclaration",
+        "var_type": "int",
+        "name": "x",
+        "storage_name": "x",
+        "line": 1,
+        "column": 1
+      },
+      {
+        "node": "VariableDeclaration",
+        "var_type": "int",
+        "name": "sum",
+        "storage_name": "sum",
+        "line": 2,
+        "column": 1
+      },
+      {
+        "node": "VariableDeclaration",
+        "var_type": "bool",
+        "name": "ok",
+        "storage_name": "ok",
+        "line": 3,
+        "column": 1
+      },
+      {
+        "node": "Assignment",
+        "target": "x",
+        "value": {
+          "node": "IntegerLiteral",
+          "value": 1,
+          "inferred_type": "int",
+          "line": 5,
+          "column": 5
+        },
+        "target_type": "int",
+        "storage_name": "x",
+        "line": 5,
+        "column": 1
+      },
+      {
+        "node": "Assignment",
+        "target": "sum",
+        "value": {
+          "node": "IntegerLiteral",
+          "value": 0,
+          "inferred_type": "int",
+          "line": 6,
+          "column": 7
+        },
+        "target_type": "int",
+        "storage_name": "sum",
+        "line": 6,
+        "column": 1
+      },
+      {
+        "node": "WhileStatement",
+        "condition": {
+          "node": "BinaryExpression",
+          "operator": "<=",
+          "left": {
+            "node": "Identifier",
+            "name": "x",
+            "storage_name": "x",
+            "inferred_type": "int",
+            "line": 8,
+            "column": 8
+          },
+          "right": {
+            "node": "IntegerLiteral",
+            "value": 3,
+            "inferred_type": "int",
+            "line": 8,
+            "column": 13
+          },
+          "inferred_type": "bool",
+          "line": 8,
+          "column": 10
+        },
+        "body": {
+          "node": "Block",
+          "statements": [
+            {
+              "node": "Assignment",
+              "target": "sum",
+              "value": {
+                "node": "BinaryExpression",
+                "operator": "+",
+                "left": {
+                  "node": "Identifier",
+                  "name": "sum",
+                  "storage_name": "sum",
+                  "inferred_type": "int",
+                  "line": 9,
+                  "column": 11
+                },
+                "right": {
+                  "node": "Identifier",
+                  "name": "x",
+                  "storage_name": "x",
+                  "inferred_type": "int",
+                  "line": 9,
+                  "column": 17
+                },
+                "inferred_type": "int",
+                "line": 9,
+                "column": 15
+              },
+              "target_type": "int",
+              "storage_name": "sum",
+              "line": 9,
+              "column": 5
+            },
+            {
+              "node": "Assignment",
+              "target": "x",
+              "value": {
+                "node": "BinaryExpression",
+                "operator": "+",
+                "left": {
+                  "node": "Identifier",
+                  "name": "x",
+                  "storage_name": "x",
+                  "inferred_type": "int",
+                  "line": 10,
+                  "column": 9
+                },
+                "right": {
+                  "node": "IntegerLiteral",
+                  "value": 1,
+                  "inferred_type": "int",
+                  "line": 10,
+                  "column": 13
+                },
+                "inferred_type": "int",
+                "line": 10,
+                "column": 11
+              },
+              "target_type": "int",
+              "storage_name": "x",
+              "line": 10,
+              "column": 5
+            }
+          ],
+          "scope": "block#1",
+          "line": 8,
+          "column": 16
+        },
+        "line": 8,
+        "column": 1
+      },
+      {
+        "node": "Assignment",
+        "target": "ok",
+        "value": {
+          "node": "BinaryExpression",
+          "operator": "==",
+          "left": {
+            "node": "Identifier",
+            "name": "sum",
+            "storage_name": "sum",
+            "inferred_type": "int",
+            "line": 13,
+            "column": 6
+          },
+          "right": {
+            "node": "IntegerLiteral",
+            "value": 6,
+            "inferred_type": "int",
+            "line": 13,
+            "column": 13
+          },
+          "inferred_type": "bool",
+          "line": 13,
+          "column": 10
+        },
+        "target_type": "bool",
+        "storage_name": "ok",
+        "line": 13,
+        "column": 1
+      },
+      {
+        "node": "IfStatement",
+        "condition": {
+          "node": "Identifier",
+          "name": "ok",
+          "storage_name": "ok",
+          "inferred_type": "bool",
+          "line": 15,
+          "column": 5
+        },
+        "then_block": {
+          "node": "Block",
+          "statements": [
+            {
+              "node": "PrintStatement",
+              "expression": {
+                "node": "Identifier",
+                "name": "sum",
+                "storage_name": "sum",
+                "inferred_type": "int",
+                "line": 16,
+                "column": 11
+              },
+              "line": 16,
+              "column": 5
+            }
+          ],
+          "scope": "block#2",
+          "line": 15,
+          "column": 9
+        },
+        "else_block": {
+          "node": "Block",
+          "statements": [
+            {
+              "node": "PrintStatement",
+              "expression": {
+                "node": "IntegerLiteral",
+                "value": 0,
+                "inferred_type": "int",
+                "line": 18,
+                "column": 11
+              },
+              "line": 18,
+              "column": 5
+            }
+          ],
+          "scope": "block#3",
+          "line": 17,
+          "column": 8
+        },
+        "line": 15,
+        "column": 1
+      }
+    ],
+    "line": 1,
+    "column": 1
+  },
+  "errors": []
+}

@@ -1,0 +1,3 @@
+// Negative Test 06: Lexical error on invalid symbol '@'
+int price;
+price = 100 @ 2;

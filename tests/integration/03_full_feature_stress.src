@@ -1,0 +1,43 @@
+/* Integration Test 03: Full-Feature Compiler Stress Test
+ * Exercises:
+ *   - Single-line and multi-line comments
+ *   - Nested lexical blocks with variable shadowing (outer `x` preserved)
+ *   - Iterative Fibonacci F(10) = 55
+ *   - Every arithmetic, relational, equality, logical, and unary operator
+ */
+int x = 100;
+int fib_prev = 0;
+int fib_curr = 1;
+int step = 2;
+int next_val;
+bool verified = false;
+
+// Compute 10th Fibonacci number iteratively
+while (step <= 10) {
+    next_val = fib_prev + fib_curr;
+    fib_prev = fib_curr;
+    fib_curr = next_val;
+    step = step + 1;
+}
+
+// Nested block shadowing outer `x` without clobbering `x = 100`
+{
+    int x = -25;
+    int scaled;
+    scaled = -x * 2 / 5;
+    if (scaled >= 10 && scaled <= 10) {
+        int x = 999;
+        print(x);
+    }
+    print(scaled);
+}
+
+// Outer `x` must still equal 100
+verified = (x == 100) && (fib_curr == 55) && (false || !false);
+if (verified) {
+    print(fib_curr);
+    print(x);
+    print(verified);
+} else {
+    print(0);
+}

@@ -1,0 +1,6 @@
+{
+  "expected_stage": "SemanticError",
+  "expected_category": "INVALID_CONDITION",
+  "expected_line": 4,
+  "expected_substring": "'if' condition must be of type 'bool', got 'int'"
+}

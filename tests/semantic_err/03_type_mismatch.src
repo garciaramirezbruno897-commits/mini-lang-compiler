@@ -1,0 +1,6 @@
+// Negative Test 03: Type mismatch in assignment and arithmetic expression
+int total;
+bool flag;
+flag = true;
+total = flag;
+total = 5 + flag;

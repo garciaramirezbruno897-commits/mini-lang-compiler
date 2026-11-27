@@ -1,0 +1,14 @@
+// Control Flow Test 03: While accumulation loop (sum of squares 1^2 + ... + 5^2 = 55)
+int i;
+int total;
+
+i = 1;
+total = 0;
+
+while (i <= 5) {
+    total = total + i * i;
+    i = i + 1;
+}
+
+print(total);
+print(i);

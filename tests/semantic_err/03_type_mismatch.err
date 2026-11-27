@@ -1,0 +1,6 @@
+{
+  "expected_stage": "SemanticError",
+  "expected_category": "TYPE_ERROR",
+  "expected_line": 5,
+  "expected_substring": "Incompatible types in assignment to 'total'"
+}

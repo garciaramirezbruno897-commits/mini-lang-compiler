@@ -1,0 +1,5 @@
+{
+  "expected_stage": "SyntaxError",
+  "expected_line": 4,
+  "expected_substring": "Expected ';' after assignment expression"
+}

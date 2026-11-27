@@ -1,0 +1,4 @@
+// Negative Test 01: Use and assignment of undeclared identifier
+int declared;
+declared = 10;
+missing = declared + ghost;

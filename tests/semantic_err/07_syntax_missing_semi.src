@@ -1,0 +1,4 @@
+// Negative Test 07: Syntax error on missing semicolon after assignment
+int x;
+x = 42
+print(x);

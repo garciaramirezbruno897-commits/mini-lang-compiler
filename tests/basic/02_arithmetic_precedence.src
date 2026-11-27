@@ -1,0 +1,15 @@
+// Basic Test 02: Arithmetic precedence (*, / over +, -), left-associativity, and parentheses
+int r1;
+int r2;
+int r3;
+int r4;
+
+r1 = 2 + 3 * 4;
+r2 = (2 + 3) * 4;
+r3 = 20 - 5 - 3;
+r4 = 24 / 4 / 2;
+
+print(r1);
+print(r2);
+print(r3);
+print(r4);

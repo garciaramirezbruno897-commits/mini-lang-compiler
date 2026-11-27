@@ -1,0 +1,14 @@
+// Basic Test 01: Variable declarations, initializers, and copy assignments
+int a;
+int b;
+bool flag;
+int c = 15;
+
+a = 10;
+b = a;
+flag = true;
+
+print(a);
+print(b);
+print(c);
+print(flag);

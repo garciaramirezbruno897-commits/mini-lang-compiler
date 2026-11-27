@@ -1,0 +1,6 @@
+{
+  "expected_stage": "SemanticError",
+  "expected_category": "DUPLICATE_DECLARATION",
+  "expected_line": 4,
+  "expected_substring": "already declared in scope 'global'"
+}

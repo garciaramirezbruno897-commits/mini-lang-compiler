@@ -1,0 +1,4 @@
+// Negative Test 02: Duplicate declaration in the same lexical scope
+int counter;
+counter = 1;
+bool counter;

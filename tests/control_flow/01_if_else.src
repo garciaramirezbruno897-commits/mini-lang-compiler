@@ -1,0 +1,24 @@
+// Control Flow Test 01: Conditional if/else and chained else-if
+int x;
+int y;
+int z;
+int grade;
+
+x = 4;
+y = 9;
+
+if (x < y) {
+    z = 1;
+} else {
+    z = 0;
+}
+print(z);
+
+if (x > 10) {
+    grade = 3;
+} else if (x == 4) {
+    grade = 2;
+} else {
+    grade = 1;
+}
+print(grade);

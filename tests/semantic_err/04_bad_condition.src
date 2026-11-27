@@ -1,0 +1,9 @@
+// Negative Test 04: Non-boolean condition in if and while statements
+int count;
+count = 3;
+if (count) {
+    print(count);
+}
+while (count - 1) {
+    count = count - 1;
+}

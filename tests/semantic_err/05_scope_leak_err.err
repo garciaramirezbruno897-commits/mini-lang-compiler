@@ -1,0 +1,6 @@
+{
+  "expected_stage": "SemanticError",
+  "expected_category": "UNDECLARED_VARIABLE",
+  "expected_line": 9,
+  "expected_substring": "Use of undeclared variable 'inner_only'"
+}

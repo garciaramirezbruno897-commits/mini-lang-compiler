@@ -1,0 +1,18 @@
+// Control Flow Test 02: Conditional if without else (taken and untaken branches)
+int acc;
+bool add_ten;
+bool add_hundred;
+
+acc = 5;
+add_ten = true;
+add_hundred = false;
+
+if (add_ten) {
+    acc = acc + 10;
+}
+
+if (add_hundred) {
+    acc = acc + 100;
+}
+
+print(acc);

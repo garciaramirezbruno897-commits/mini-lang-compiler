@@ -1,0 +1,5 @@
+{
+  "expected_stage": "LexicalError",
+  "expected_line": 3,
+  "expected_substring": "Unexpected character in source input"
+}

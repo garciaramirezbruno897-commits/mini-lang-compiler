@@ -1,0 +1,20 @@
+// Basic Test 03: Prefix unary negation (-) and logical NOT (!)
+int x;
+int neg_x;
+int double_neg;
+bool p;
+bool not_p;
+bool complex_not;
+
+x = 7;
+neg_x = -x;
+double_neg = --x + -3;
+
+p = false;
+not_p = !p;
+complex_not = !(x == 7);
+
+print(neg_x);
+print(double_neg);
+print(not_p);
+print(complex_not);

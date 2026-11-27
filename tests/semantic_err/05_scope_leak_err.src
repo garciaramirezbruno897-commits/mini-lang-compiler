@@ -1,0 +1,9 @@
+// Negative Test 05: Out-of-scope access to block-local variable
+int outer;
+outer = 1;
+if (outer == 1) {
+    int inner_only;
+    inner_only = 42;
+    print(inner_only);
+}
+print(inner_only);
