@@ -1,0 +1,27 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Local virtual environment (used for pptx/diagram tooling)
+.venv/
+
+# macOS metadata
+.DS_Store
+
+# LaTeX intermediate build artifacts (keep .tex sources and /docs/*.pdf deliverables)
+docs/latex/*.aux
+docs/latex/*.log
+docs/latex/*.fls
+docs/latex/*.fdb_latexmk
+docs/latex/*.synctex.gz
+docs/latex/*.toc
+docs/latex/*.out
+docs/latex/*.pdf
+
+# Course reference materials (excluded from compiler repository)
+Material de Clases/
+Proyecto-2026.pdf
+Computer_Theory_final_project(1).pdf
