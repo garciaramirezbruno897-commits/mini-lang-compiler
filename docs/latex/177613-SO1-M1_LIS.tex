@@ -1,0 +1,781 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.85in, top=0.9in, bottom=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=udlapnavy,urlcolor=udlapnavy,citecolor=udlapnavy]{hyperref}
+
+\definecolor{udlapnavy}{HTML}{142642}
+\definecolor{udlaporange}{HTML}{D96B27}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeframe}{HTML}{CBD5E1}
+\definecolor{CalloutBg}{HTML}{FFF8F2}
+\definecolor{SoftBlue}{HTML}{F0F5FA}
+
+\setlength{\headheight}{14.5pt}
+\setlength{\emergencystretch}{2.5em}
+\setlength{\parskip}{3.8pt}
+\setlength{\parindent}{0pt}
+\linespread{1.04}
+
+\newcommand{\sem}[1]{[\![#1]\!]}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textbf{\textcolor{udlapnavy}{177613 --- ABET SO1-M1 Report: Mini-Lang Compiler}}}
+\fancyhead[R]{\footnotesize\textcolor{gray}{026-LIS3042-1 $\cdot$ Theory of Computation (UDLAP)}}
+\fancyfoot[L]{\footnotesize\textcolor{gray}{Bruno Garc\'ia Ram\'irez (177613)}}
+\fancyfoot[R]{\footnotesize\textbf{\thepage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\lstdefinestyle{minilang}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{udlapnavy}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  morekeywords={int,bool,if,else,while,for,print,true,false,goto,ifFalse,def,return,isinstance,None},
+  morecomment=[l]{//},
+  morecomment=[l]{\#},
+  morecomment=[s]{/*}{*/},
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  aboveskip=5pt,
+  belowskip=5pt,
+  xleftmargin=5pt,
+  xrightmargin=5pt
+}
+
+\setlist[itemize]{nosep, leftmargin=1.5em, topsep=2pt, itemsep=2pt}
+\setlist[enumerate]{nosep, leftmargin=1.6em, topsep=2pt, itemsep=2pt}
+
+\begin{document}
+
+% =========================================================================
+% UNNUMBERED TITLE PAGE
+% =========================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{0.3in}
+  {\Large\bfseries\textcolor{udlapnavy}{UNIVERSIDAD DE LAS AM\'ERICAS PUEBLA (UDLAP)}}\\[4pt]
+  {\normalsize Department of Computing, Electronics, and Mechatronics $\cdot$ School of Engineering}\\[10pt]
+  \textcolor{udlaporange}{\rule{\textwidth}{2.2pt}}\\[22pt]
+
+  {\Huge\bfseries\textcolor{udlapnavy}{From Source to Execution: Building a Complete Five-Stage Mini-Lang Compiler}}\\[12pt]
+  {\Large\textcolor{udlaporange}{\textbf{ABET SO1-M1 Integrative Final Report --- Individual Submission}}}\\[8pt]
+  {\normalsize Formal Lexical, Syntactic, Static Semantic, and Three-Address Code Virtual Machine Engineering}\\[22pt]
+  \textcolor{udlapnavy}{\rule{0.72\textwidth}{0.8pt}}\\[22pt]
+
+  \begin{tcolorbox}[colback=SoftBlue, colframe=udlapnavy, width=0.90\textwidth, boxrule=0.9pt, arc=4pt, left=12pt, right=12pt, top=10pt, bottom=10pt]
+  \renewcommand{\arraystretch}{1.32}
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
+    \textbf{Report Author:} & \textbf{Bruno Garc\'ia Ram\'irez} (Student ID: \textbf{177613}) --- \emph{Individual ABET SO1-M1 Submission} \\
+    \textbf{Project Team:} & Bruno Garc\'ia Ram\'irez (177613) and Pablo Robles Gaspar (166855) \\
+    \textbf{Course:} & \texttt{026-LIS3042-1} --- Theory of Computation \\
+    \textbf{Instructor:} & Dr.\ Julio No\'e Hern\'andez Torres (\texttt{julio.hernandez@udlap.mx}) \\
+    \textbf{Submission Date:} & December 1, 2026 \\
+    \textbf{Repository URL:} & \url{https://github.com/garciaramirezbruno897-commits/mini-lang-compiler} \\
+    \textbf{Release Tag:} & \href{https://github.com/garciaramirezbruno897-commits/mini-lang-compiler/tree/v1.0}{\texttt{v1.0}} (Annotated Release $\cdot$ 46/46 Automated Checks Passing) \\
+  \end{tabularx}
+  \end{tcolorbox}
+
+  \vfill
+  \begin{tcolorbox}[colback=CalloutBg, colframe=udlaporange, width=0.90\textwidth, boxrule=0.8pt, arc=3pt, left=10pt, right=10pt, top=7pt, bottom=7pt]
+  \footnotesize
+  \textbf{\textcolor{udlapnavy}{ABET Student Outcome 1 (SO1-M1) Alignment Statement:}} This individual engineering report documents the identification, formal mathematical formulation, modular implementation, and empirical evaluation of a complete five-stage imperative compiler and Three-Address Code (TAC) virtual machine, demonstrating an ability to \emph{identify, formulate, and solve complex engineering problems by applying principles of engineering, computer science, and discrete mathematics}.
+  \end{tcolorbox}
+  \vspace*{0.15in}
+\end{center}
+\end{titlepage}
+
+% =========================================================================
+% MAIN BODY STARTS AT PAGE 1 (TARGET: 11 TO 14 PAGES FOR SECTIONS 1--10)
+% =========================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% -------------------------------------------------------------------------
+% SECTION 1. EXECUTIVE SUMMARY
+% -------------------------------------------------------------------------
+\section{Executive Summary}
+
+This report presents the engineering design, formal theoretical foundations, implementation, and systematic verification of the \textbf{Mini-Lang Compiler (\texttt{v1.0})}, a complete five-stage compilation and execution toolchain built entirely from scratch in Python~3 using exclusively the Python standard library (zero external runtime dependencies across Python~3.9--3.13). Mini-Lang is a statically typed, block-structured imperative language supporting \texttt{int} and \texttt{bool} variables, optional declaration initializers, arithmetic/relational/equality/logical expressions, nested lexical scopes, \texttt{if}/\texttt{else} conditionals, \texttt{while} loops, and formatted output (\texttt{print}). The toolchain translates plain-text \texttt{.src} files through a deterministic regex/DFA \textbf{Lexical Scanner}, an unambiguous \textbf{LL(1) Recursive-Descent Parser}, a \textbf{Lexically Scoped Static Semantic Analyzer}, a \textbf{Three-Address Code (TAC) Generator}, and a custom \textbf{TAC Runtime Virtual Machine}. Any program can be compiled, inspected across all five stages, and executed in a single command:
+\begin{lstlisting}[style=minilang]
+./scripts/compile.sh examples/proyecto_2026/program.src --emit-stages /tmp/stages --run
+\end{lstlisting}
+
+End-to-end functional correctness is established through \textbf{46 automated verification checks} executed via \texttt{python3 tests/run\_tests.py} and enforced in continuous integration (\texttt{.github/workflows/ci.yml}): \textbf{18 end-to-end Mini-Lang test programs} (11 positive golden-file benchmarks verifying byte-for-byte \texttt{.tac} generation and \texttt{.out} execution—including the official \texttt{Proyecto-2026} benchmark producing \texttt{6}, Euclidean $\gcd(48,18)=6$ with $6!=720$, and iterative Fibonacci $F_{10}=55$ under nested variable shadowing—plus 7 negative lexical, syntactic, and static-semantic diagnostic tests) alongside \textbf{28 isolated module unit tests}, achieving a \textbf{100\% pass rate} in under $0.01\text{ s}$.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Repository Artifact} & \textbf{Path / URL} & \textbf{Role in Submission} \\
+\midrule
+Public Git Repository & \href{https://github.com/garciaramirezbruno897-commits/mini-lang-compiler}{\texttt{github.com/.../mini-lang-compiler}} & Complete source, tests, CI workflow, and Git history \\
+Tagged Release \texttt{v1.0} & \href{https://github.com/garciaramirezbruno897-commits/mini-lang-compiler/tree/v1.0}{\texttt{.../tree/v1.0}} & Frozen, reproducible release snapshot \\
+Technical Guide & \texttt{README.md} & Build/run instructions, interfaces, TAC catalog, 3 traces \\
+Language Specification & \texttt{docs/language-spec.md} (\& \texttt{.pdf}) & Formal tokens, LL(1) CFG, typing rules, VM semantics \\
+CLI Wrappers & \texttt{scripts/compile.sh}, \texttt{scripts/run.sh} & Cross-platform \texttt{.src $\to$ .tac} and \texttt{.tac $\to$ .out} runners \\
+Automated Test Runner & \texttt{tests/run\_tests.py} & Golden \texttt{.tac}/\texttt{.out}, negative \texttt{.err}, and \texttt{unittest} harness \\
+\bottomrule
+\end{tabularx}
+\caption{Primary engineering artifacts in the \texttt{mini-lang-compiler} repository (\texttt{v1.0}).}
+\end{table}
+
+% -------------------------------------------------------------------------
+% SECTION 2. PROBLEM FRAMING & SCOPE CONTROL (ABET SO1: IDENTIFY)
+% -------------------------------------------------------------------------
+\section{Problem Framing \& Scope Control \textit{(ABET SO1: Identify)}}
+
+\subsection{Language Scope and Target Capabilities}
+The core engineering objective is to operationalize formal language theory by translating a high-level imperative language (\textbf{Mini-Lang}) into an executable low-level representation (\textbf{Three-Address Code}) with strict static and dynamic soundness guarantees:
+\begin{itemize}
+  \item \textbf{Declarations \& Storage:} Statically typed \texttt{int} and \texttt{bool} declarations (\texttt{int x;}, \texttt{bool ok;}), extended cleanly with optional single-pass initialization (\texttt{int c = 15;}) without introducing grammar ambiguity.
+  \item \textbf{Expressions \& Operator Precedence:} Eight-level precedence hierarchy covering logical disjunction (\texttt{||}), logical conjunction (\texttt{\&\&}), equality (\texttt{==}, \texttt{!=}), relational comparisons (\texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}), additive (\texttt{+}, \texttt{-}), multiplicative (\texttt{*}, \texttt{/}), right-associative prefix unary (\texttt{!}, unary \texttt{-}), and parenthesized/atomic primaries.
+  \item \textbf{Structured Control Flow \& Lexical Blocks:} Nested compound blocks (\texttt{\{ stmt* \}}) introducing local lexical scopes, conditional branching (\texttt{if (cond) \{...\} [else \{...\}]} and \texttt{else if} chains), \texttt{while (cond) \{...\}} iteration, and \texttt{print(expr);} output.
+  \item \textbf{Target IR \& Execution:} Deterministic linear Three-Address Code (\texttt{.tac}) executed by a custom register/environment virtual machine (\texttt{TACInterpreter}) with runtime division-by-zero and step-count protections.
+\end{itemize}
+
+\subsection{Explicit Non-Goals and Scope Boundaries}
+To guarantee 100\% end-to-end verification and zero silent failure modes within an academic release cycle, the following features were explicitly placed out of scope:
+\begin{enumerate}
+  \item \textbf{Global Optimizations:} Static Single Assignment (SSA) form, dead-code elimination, constant folding, and graph-coloring register allocation are omitted so generated \texttt{.tac} remains a transparent, inspectable lowering of the validated AST.
+  \item \textbf{Rich Data Types \& Heap Memory:} Floating-point arithmetic, string/character literals, arrays, pointers, and object-oriented classes/inheritance are excluded; integers and booleans suffice to exercise full arithmetic, relational, and control-flow compilation.
+  \item \textbf{Subroutines, Exceptions \& Concurrency:} User-defined functions, call stacks, structured exception handling, and multithreading are excluded.
+\end{enumerate}
+
+\subsection{Engineering Constraints and Operational Assumptions}
+\begin{itemize}
+  \item \textbf{Zero-Dependency Portability:} The compiler and VM use exclusively the Python~3 standard library and avoid Python~3.10+ syntax (\texttt{match/case}, \texttt{dataclass(slots=True)}) so the codebase runs identically on macOS system Python~3.9.6 as well as Python~3.10--3.13 on Linux and Windows.
+  \item \textbf{Lexical Comment Convention:} Single-line (\texttt{//}$\dots$) and C-style multi-line (\texttt{/*}$\dots$\texttt{*/}) comments are non-nesting, preserving regular-language recognizability in $O(n)$ time.
+  \item \textbf{Integer Division Semantics:} Runtime integer division (\texttt{/}) truncates toward zero (\texttt{int(a / b)}, so \texttt{-7 / 2 == -3}), matching C99/Java hardware division rather than Python's floor operator (\texttt{-7 // 2 == -4}).
+  \item \textbf{Bounded Execution:} To protect automated grading harnesses against non-terminating \texttt{while (true)} programs, the VM enforces a configurable instruction limit (\texttt{-{}-max-steps}, defaulting to $100{,}000$ steps).
+\end{itemize}
+
+\subsection{Technical Risks and Mitigations}
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{1.55in}p{0.62in}XX@{}}
+\toprule
+\textbf{Identified Risk} & \textbf{Severity} & \textbf{Failure Mode if Unmitigated} & \textbf{Engineered Mitigation} \\
+\midrule
+Lexical vs.\ Grammar Drift & High & Prefix tokens (\texttt{<} vs.\ \texttt{<=}, \texttt{int} vs.\ \texttt{integer}) misscan valid expressions & Ordered maximal-munch regex table + keyword lookup + malformed \texttt{1total} lexical trap \\
+Dangling-\texttt{else} Ambiguity & High & Nested \texttt{if (c1) if (c2) s1 else s2} admits two distinct parse trees & Mandatory braced \texttt{Block} (\texttt{\{...\}}) on \texttt{if}, \texttt{else}, and \texttt{while}, preserving strict LL(1) determinism \\
+Inner-Scope Variable Shadowing & High & Inner \texttt{\{ int x = -25; \}} overwrites outer \texttt{x = 100} in flat TAC memory & \texttt{SymbolTableManager} maps shadowed inner variables to unique slots (\texttt{x\$1}, \texttt{x\$2}) \\
+Cascading Type Diagnostics & Medium & One undeclared variable triggers spurious downstream operator type errors & Sentinel \texttt{$\langle$error$\rangle$} type propagation suppresses secondary cascades in Stage~3 \\
+Runtime Div-by-Zero / Loops & Medium & Host Python crash or hung CI runner on bad dynamic inputs & Explicit \texttt{TACRuntimeError} zero-divisor trap + $100{,}000$-step execution cutoff \\
+\bottomrule
+\end{tabularx}
+\caption{Primary compiler engineering risks, failure modes, and mitigations.}
+\end{table}
+
+\subsection{Mapping to ABET SO1 Complex Engineering Problem Characteristics}
+Under ABET EAC criteria, a \emph{complex engineering problem} requires in-depth engineering knowledge and exhibits multiple defining characteristics. Table~3 maps the Mini-Lang compiler directly to five ABET SO1 characteristics.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}p{1.85in}X@{}}
+\toprule
+\textbf{ABET Complex Problem Attribute} & \textbf{Manifestation in the Five-Stage Mini-Lang Compiler} \\
+\midrule
+1. Wide-ranging or conflicting technical issues & Balancing human readability of generated TAC against generality of arbitrary nested boolean/arithmetic expressions, and reconciling nested block scoping with a flat-memory three-address virtual machine. \\
+2. No single obvious solution & Selecting between stack bytecode vs.\ Three-Address Code, LL(1) recursive descent vs.\ table-driven LR parsing, and eager vs.\ short-circuit boolean lowering requires formal trade-off evaluation. \\
+3. Many component parts or sub-problems & Five sequential subsystems (Scanner, Parser, Scoped Type Checker, TAC Lowerer, and TAC VM) must preserve strict structural, coordinate, and typing invariants across four intermediate serialization boundaries. \\
+4. Involves multiple disciplines & Synthesizes formal automata and Chomsky grammar theory, programming-language type systems and operational semantics, and industrial software engineering (CLI design, golden regression testing, matrix CI). \\
+5. Significant consequences of failure & Silent miscompilation (e.g., wrong operator associativity or variable clobbering across scopes) corrupts downstream computation without crashing; hence fail-fast static checks and byte-exact golden tests are mandatory. \\
+\bottomrule
+\end{tabularx}
+\caption{Identification of ABET SO1 complex engineering problem attributes in compiler construction.}
+\end{table}
+
+% -------------------------------------------------------------------------
+% SECTION 3. SOLUTION DESIGN & JUSTIFICATION (ABET SO1: FORMULATE)
+% -------------------------------------------------------------------------
+\section{Solution Design \& Justification \textit{(ABET SO1: Formulate)}}
+
+\subsection{End-to-End Architecture Overview}
+Figure~1 illustrates the decoupled five-stage pipeline orchestrated by \texttt{CompilerPipeline} (\path{src/pipeline.py}). Each phase consumes a strongly typed, immutable or contract-checked data structure from its predecessor, optionally serializes a human-readable JSON/text artifact when \texttt{-{}-emit-stages <dir>} is supplied, and routes any invariant violation to a unified fail-fast diagnostic bus (\path{src/errors.py}).
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\textwidth]{../design-diagram.png}
+\caption{Five-stage Mini-Lang compiler pipeline, shared lexical symbol table, serialized stage artifacts, and fail-fast diagnostic error bus.}
+\end{figure}
+
+\subsection{Module Interfaces and Intermediate Data Contracts}
+Tight inter-stage contracts prevent coupling between front-end syntax analysis and back-end IR emission:
+\begin{itemize}
+  \item \textbf{Stage 1 $\to$ Stage 2 (\texttt{list[Token]} / \texttt{tokens.json}):} Immutable \texttt{Token(type, value, line, column)} records over 28 \texttt{TokenType} enum members (\texttt{INT}, \texttt{BOOL}, \texttt{IF}, \texttt{ELSE}, \texttt{WHILE}, \texttt{PRINT}, \texttt{TRUE}, \texttt{FALSE}, \texttt{IDENTIFIER}, \texttt{NUMBER}, 13 operators, 5 delimiters, and internal parser sentinel \texttt{EOF}).
+  \item \textbf{Stage 2 $\to$ Stage 3 (\texttt{Program} AST / \texttt{ast.json}):} Twelve dataclass node types rooted at \texttt{Program(statements)}, preserving 1-based \texttt{line} and \texttt{column} coordinates on every statement and expression node.
+  \item \textbf{Stage 3 $\to$ Stage 4 (\texttt{SemanticReport} \& Annotated AST / \texttt{semantic.json}):} Populates \texttt{inferred\_type} (\texttt{"int"} or \texttt{"bool"}) on every \texttt{Expression} node and \texttt{storage\_name} (\texttt{"x"}, \texttt{"x\$1"}, $\dots$) on every declaration, assignment, and identifier node.
+\end{itemize}
+
+Below are verbatim excerpts from \texttt{examples/proyecto\_2026/ast.json} and \texttt{semantic.json} demonstrating how syntactic structure is enriched with static type and storage-slot metadata:
+\begin{lstlisting}[style=minilang]
+// Excerpt from examples/proyecto_2026/ast.json (Assignment x = 1; at line 5)
+{ "node": "Assignment", "target": "x",
+  "value": { "node": "IntegerLiteral", "value": 1, "line": 5, "column": 5 },
+  "line": 5, "column": 1 }
+
+// Excerpt from examples/proyecto_2026/semantic.json (Symbol table & summary)
+{ "status": "PASSED",
+  "summary": { "undeclared_variables": 0, "duplicate_declarations": 0,
+               "type_errors": 0, "invalid_conditions": 0 },
+  "symbol_table": [
+    { "name": "x",   "type": "int",  "scope": "global", "scope_depth": 0, "storage_name": "x",   "line": 1, "column": 1 },
+    { "name": "sum", "type": "int",  "scope": "global", "scope_depth": 0, "storage_name": "sum", "line": 2, "column": 1 },
+    { "name": "ok",  "type": "bool", "scope": "global", "scope_depth": 0, "storage_name": "ok",  "line": 3, "column": 1 }
+  ] }
+\end{lstlisting}
+
+\subsection{Design Choices Grounded in Engineering, Science, and Mathematics}
+
+\subsubsection{Target IR Trade-Off: Three-Address Code (TAC) vs.\ Stack Bytecode}
+Before implementing Stage~4 and Stage~5, two candidate target representations permitted by the specification were formally compared (Table~4). Three-Address Code was selected because explicit named temporaries (\texttt{t1}, \texttt{t2}) make data dependencies self-documenting, align directly with textbook compiler theory (Aho et al., 2006), and enable transparent golden-file verification.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Evaluation Dimension} & \textbf{Three-Address Code (Selected)} & \textbf{Stack-Based Bytecode (Alternative)} \\
+\midrule
+Human Readability \& Auditability & High: \texttt{t1 := sum + x; sum := t1} mirrors algebraic notation directly. & Low: \texttt{LOAD sum; LOAD x; ADD; STORE sum} requires mental stack simulation. \\
+AST Lowering Complexity & Recursive \texttt{\_emit\_expression} returns operand name (\texttt{x}, \texttt{42}, or \texttt{t\_k}). & Post-order traversal emits implicit push/pop sequences; stack height bugs are subtle. \\
+Control-Flow Inspection & Explicit symbolic labels (\texttt{L1:}, \texttt{ifFalse t1 goto L2}) demarcate basic blocks. & Byte/instruction numeric offsets break on every single-instruction insertion. \\
+Future Optimization Readiness & Directly amenable to basic-block CFG construction, copy propagation, and SSA. & Requires stack-to-register lifting pass before standard dataflow analyses. \\
+\bottomrule
+\end{tabularx}
+\caption{Architectural trade-off analysis: Three-Address Code vs.\ stack-machine bytecode.}
+\end{table}
+
+\subsubsection{Formal Mathematical Formulation Across the Chomsky Hierarchy}
+\begin{enumerate}
+  \item \textbf{Regular Languages \& Deterministic Scanning (Type-3):} Every token class $T_i$ is specified by a regular expression $R_i$ over ASCII/UTF-8 characters. The scanner implements the union automaton $\mathcal{A} = \bigcup_i \mathcal{A}(R_i)$ under longest-prefix matching and deterministic rule ordering: multi-character operators precede single-character prefixes, reserved keywords override $R_{\text{id}} = \texttt{[a-zA-Z\_][a-zA-Z0-9\_]*}$, and malformed adjacency $\texttt{[0-9]+[a-zA-Z\_][a-zA-Z0-9\_]*}$ transitions to an explicit lexical error state.
+  \item \textbf{Unambiguous LL(1) Context-Free Grammar (Type-2):} Syntax is governed by $G = (V, \Sigma, P, \mathsf{Program})$. Left recursion in binary expressions ($E \to E + T$) is eliminated via EBNF Kleene-star iteration ($A \to M ((\texttt{+}\mid\texttt{-})\; M)^*$), parsing in $O(|w|)$ time with $k=1$ lookahead while constructing left-associative AST folds. Mandatory braced blocks on \texttt{if}, \texttt{else}, and \texttt{while} guarantee disjoint $\textsc{First}$/$\textsc{Follow}$ sets and zero shift/reduce or dangling-\texttt{else} ambiguity.
+  \item \textbf{Context-Sensitive Static Typing \& Lexical Scoping:} Let $\Gamma = [\gamma_0, \gamma_1, \dots, \gamma_d]$ denote the active stack of lexical symbol tables, with lookup $\Gamma(x) = \gamma_k(x)$ for the largest $k \le d$ such that $x \in \operatorname{dom}(\gamma_k)$. Static well-typedness is defined inductively by natural-deduction inference rules:
+  {\footnotesize
+  \[
+  \frac{\Gamma(x) = \tau}{\Gamma \vdash x : \tau}\;\textsc{(T-Var)}
+  \qquad
+  \frac{\Gamma \vdash e_1 : \mathsf{int} \quad \Gamma \vdash e_2 : \mathsf{int} \quad \oplus \in \{+,-,*,/\}}{\Gamma \vdash e_1 \oplus e_2 : \mathsf{int}}\;\textsc{(T-Arith)}
+  \]
+  \[
+  \frac{\Gamma \vdash e_1 : \mathsf{int} \quad \Gamma \vdash e_2 : \mathsf{int} \quad \bowtie\;\in \{<,\le,>,\ge\}}{\Gamma \vdash e_1 \bowtie e_2 : \mathsf{bool}}\;\textsc{(T-Rel)}
+  \qquad
+  \frac{\Gamma \vdash e_1 : \tau \quad \Gamma \vdash e_2 : \tau \quad \tau \in \{\mathsf{int},\mathsf{bool}\}}{\Gamma \vdash e_1 \approx e_2 : \mathsf{bool}}\;\textsc{(T-Eq)}
+  \]
+  \[
+  \frac{\Gamma(x)=\tau \quad \Gamma \vdash e:\tau}{\Gamma \vdash (x = e\texttt{;})\;\mathsf{ok}}\;\textsc{(S-Assign)}
+  \qquad
+  \frac{\Gamma \vdash c : \mathsf{bool} \quad \Gamma \vdash B\;\mathsf{ok}}{\Gamma \vdash \texttt{while (}c\texttt{) } B\;\mathsf{ok}}\;\textsc{(S-While)}
+  \]
+  }
+  To preserve static lexical scoping inside a flat-namespace TAC virtual machine, \texttt{SymbolTableManager} (\texttt{declare}) assigns each variable a collision-free \texttt{storage\_name}: the first declaration of identifier \texttt{x} receives \texttt{"x"} (preserving clean TAC output), whereas $k$-th shadowed inner-block declarations receive \texttt{"x\$k"}.
+  \item \textbf{Control-Flow Representation \& Small-Step VM Operational Semantics:} Control flow is lowered into symbolic labels (\texttt{L1:}), unconditional jumps (\texttt{goto L1}), and conditional branches (\texttt{ifFalse c goto L2} and \texttt{if c goto L1}), where labels and jump instructions implicitly define basic-block leaders. Execution in \texttt{TACInterpreter} is formalized as a deterministic state transition system over $\langle \text{PC}, \sigma, \mathcal{O} \rangle$, where $\text{PC} \in \{0,\dots,N\}$ is the instruction index, $\sigma : \mathsf{Slot} \rightharpoonup (\mathbb{Z} \cup \mathbb{B})$ is the runtime store, and $\mathcal{O} \in \Sigma^*$ is the output trace.
+\end{enumerate}
+
+\subsection{Fail-Fast Error Handling Strategy}
+All exceptions inherit from \texttt{CompilerError} (\path{src/errors.py}), formatting a consistent diagnostic banner with stage tag, 1-based line and column coordinates, offending lexeme, and a targeted remediation \texttt{Hint}. Stages~1 and~2 fail fast on the first lexical or syntactic error to avoid meaningless parse-tree recovery noise. Stage~3 walks the complete AST to report \emph{all} independent static semantic violations in a single run, assigning sentinel type \texttt{"<error>"} to ill-typed subtrees so one missing declaration never triggers cascading operator errors, and halts strictly before Stage~4 whenever \texttt{status == "FAILED"}.
+
+% -------------------------------------------------------------------------
+% SECTION 4. IMPLEMENTATION HIGHLIGHTS
+% -------------------------------------------------------------------------
+\section{Implementation Highlights}
+
+\subsection{Component Integration and Scratch-Built Cohesion}
+While the course workflow envisioned integrating prior partial-exam parser/semantic concepts with newly built lexical, IR, and runtime components, we engineered all five packages (\path{src/lexer}, \path{src/parser}, \path{src/semantics}, \path{src/ir}, and \path{src/runtime}) cleanly from scratch under a unified Python~3 codebase. Doing so eliminated token-kind mismatches and AST schema impedance while preserving exact fidelity to the course's AST node naming (\texttt{Program}, \texttt{VariableDeclaration}, \texttt{Assignment}, and \texttt{BinaryExpression}) and semantic summary counters (\texttt{undeclared\_variables}, \texttt{duplicate\_declarations}, \texttt{type\_errors}, and \texttt{invalid\_conditions}).
+
+\subsection{Key Compilation Algorithms and Lowering Patterns}
+\begin{itemize}
+  \item \textbf{Precedence-Climbing Recursive Descent (\texttt{src/parser/parser.py}):} Eight mutually recursive methods (\texttt{\_parse\_logical\_or} down to \texttt{\_parse\_primary}) encode operator precedence without backtracking. Left-associative binary operators iterate with \texttt{while} loops, whereas \texttt{\_parse\_unary} recurses on itself to make \texttt{-{}-x} and \texttt{!!ok} right-associative. Chained \texttt{else if (...)} clauses desugar cleanly into an \texttt{else\_block} wrapping the nested \texttt{IfStatement}, keeping the AST and TAC generator completely uniform.
+  \item \textbf{Minimal-Temporary Expression Lowering (\texttt{src/ir/generator.py}):} Atomic expressions (\texttt{IntegerLiteral}, \texttt{BooleanLiteral}, \texttt{Identifier}) return their literal or \texttt{storage\_name} string directly without allocating redundant temporaries (so \texttt{x = 1;} lowers to \texttt{x := 1}), whereas every compound \texttt{UnaryExpression} or \texttt{BinaryExpression} allocates a monotonically numbered temporary \texttt{t\_k}.
+  \item \textbf{Canonical \texttt{ifFalse} Branching \& Looping Templates:} Lowering \texttt{if (c) B1 else B2} via \texttt{ifFalse c goto L\_else} keeps \texttt{B1} before \texttt{B2} in natural lexical order and allows \texttt{if}-without-\texttt{else} to emit just a single label (\texttt{L\_end}) and zero unconditional jumps. Simultaneously, \texttt{TACInterpreter} supports handout-style positive and relational jumps (\texttt{if x < y goto L1} and inline \texttt{L1: z := 1}) for full backward compatibility.
+  \item \textbf{Logical Operator Lowering (\texttt{\&\&} and \texttt{||}):} In \texttt{TACGenerator}, \texttt{e1 \&\& e2} and \texttt{e1 || e2} lower eagerly to three-address binary instructions (\texttt{t3 := t1 \&\& t2}), matching the target TAC grammar directly and keeping instruction counts compact. Because Mini-Lang expressions are pure (no assignments, mutations, or function calls inside expressions), eager evaluation is observationally identical to short-circuit jump lowering for all total expressions; the sole edge case—a right-hand operand containing division by zero such as \texttt{x != 0 \&\& (10 / x > 1)}—is explicitly documented as an operational boundary in \texttt{docs/language-spec.md}.
+\end{itemize}
+
+\subsection{Cross-Module Invariants}
+Six structural invariants keep all five stages decoupled and safe:
+\begin{enumerate}
+  \item \textbf{Coordinate Monotonicity:} Every \texttt{Token} and \texttt{ASTNode} carries positive 1-based $(\text{line}, \text{column})$ coordinates.
+  \item \textbf{EOF Sentinel Termination:} \texttt{Parser} guarantees a single trailing \texttt{TokenType.EOF}, eliminating index-out-of-bounds checks across lookahead helpers.
+  \item \textbf{Gatekeeper Invariant:} \texttt{TACGenerator.generate()} is never invoked unless \texttt{SemanticReport.status == "PASSED"}.
+  \item \textbf{Total Type \& Slot Annotation:} On semantic pass, every \texttt{Expression} has $\texttt{inferred\_type} \in \{\texttt{"int"}, \texttt{"bool"}\}$ and every variable reference has a resolved, collision-free \texttt{storage\_name}.
+  \item \textbf{Unique Monotonic IR Identifiers:} Temporaries $\texttt{t1}, \dots, \texttt{t}_m$ and labels $\texttt{L1}, \dots, \texttt{L}_k$ are strictly unique per compilation unit and never collide with source identifiers (temporary names only collide if user declares \texttt{t1}, which in tests is avoided, and labels occupy a separate jump table $\mathcal{L}$).
+  \item \textbf{Deterministic VM Halting or Trap:} Every \texttt{TACInterpreter} run either halts cleanly at $\text{PC} = N$ or raises a structured \texttt{TACRuntimeError} within at most \texttt{max\_steps} steps.
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+% SECTION 5. TESTING STRATEGY & RESULT INTERPRETATION (ABET SO1: EVALUATE)
+% -------------------------------------------------------------------------
+\section{Testing Strategy \& Result Interpretation \textit{(ABET SO1: Evaluate Solutions)}}
+
+\subsection{Multi-Layer Test Plan and Coverage Goals}
+To evaluate functional correctness rigorously rather than relying on ad-hoc manual runs, we designed a two-tier automated test architecture orchestrated by \path{tests/run_tests.py}:
+\begin{itemize}
+  \item \textbf{Tier 1 — Isolated Per-Stage Unit Suites (\texttt{tests/unit/}, 28 tests):} Verifies each stage independently prior to pipeline integration, covering maximal-munch scanning, comment coordinate tracking, AST precedence/associativity trees, nested symbol-table shadowing, handout inline TAC execution, negative integer division truncation, division-by-zero traps, and the 25-step infinite-loop cutoff.
+  \item \textbf{Tier 2 — End-to-End Program Suites (\texttt{tests/\{basic,control\_flow,integration,semantic\_err\}}, 18 programs):} Exceeds the 12-program course minimum by 50\%. Every positive test validates \emph{both} exact byte-for-byte equality against a golden \texttt{.tac} file and exact equality against a golden \texttt{.out} execution trace; every negative test validates failure stage, semantic category, exact source line number, and diagnostic message substring against a structured JSON specification (\texttt{.err}).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}llccX@{}}
+\toprule
+\textbf{Suite} & \textbf{Directory} & \textbf{Checks} & \textbf{Status} & \textbf{Primary Verification Scope} \\
+\midrule
+Basic Programs & \texttt{tests/basic/} & 4 & \textbf{4 / 4 PASS} & Declarations, initializers, precedence, associativity, unary \texttt{-}/\texttt{!}, logic \\
+Control Flow & \texttt{tests/control\_flow/} & 4 & \textbf{4 / 4 PASS} & \texttt{if/else}, \texttt{else if}, \texttt{if}-no-\texttt{else}, \texttt{while} sum of squares, nested \texttt{if} in \texttt{while} \\
+Integration & \texttt{tests/integration/} & 3 & \textbf{3 / 3 PASS} & \texttt{Proyecto-2026}, Euclidean $\gcd(48,18)+6!$, Fibonacci $F_{10}$ + 3-level shadowing \\
+Negative Cases & \texttt{tests/semantic\_err/} & 7 & \textbf{7 / 7 PASS} & Undeclared ID, duplicate decl, type mismatch, bad guard, scope leak, lex \& syntax \\
+Unit Suites & \texttt{tests/unit/} & 28 & \textbf{28 / 28 PASS} & Scanner (8), Parser (8), Semantics (6), IR/Runtime/CLI (6) \\
+\midrule
+\textbf{Total} & \texttt{tests/run\_tests.py} & \textbf{46} & \textbf{100\% PASS} & Complete static \& dynamic regression suite (executes in $< 0.01\text{ s}$) \\
+\bottomrule
+\end{tabularx}
+\caption{Quantitative summary of automated test suites and pass rates.}
+\end{table}
+
+\subsection{End-to-End Pass/Fail Matrix and Defect Resolution History}
+Table~6 catalogs all 18 end-to-end Mini-Lang test programs alongside their token counts, TAC instruction counts, VM execution steps, and verified outcomes, followed by Table~7 documenting four real engineering defects uncovered and resolved during development.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}llcccX@{}}
+\toprule
+\textbf{Test Program} & \textbf{Category} & \textbf{Tokens} & \textbf{TAC} & \textbf{VM Steps} & \textbf{Verified Output / Expected Diagnostic} \\
+\midrule
+\texttt{01\_decl\_assign.src} & Basic & 46 & 8 & 8 & Outputs \texttt{10, 10, 15, true} \\
+\texttt{02\_arithmetic\_precedence.src} & Basic & 66 & 16 & 16 & Outputs \texttt{14, 20, 12, 3} (\texttt{*} over \texttt{+}, left-assoc \texttt{-}, \texttt{/}) \\
+\texttt{03\_unary\_ops.src} & Basic & 74 & 18 & 18 & Outputs \texttt{-7, 4, true, false} (nested \texttt{-{}-x}, \texttt{!(x==7)}) \\
+\texttt{04\_boolean\_relational.src} & Basic & 88 & 21 & 21 & Outputs \texttt{true, true, false, true} (\texttt{\&\&} over \texttt{||}) \\
+\texttt{01\_if\_else.src} & Control Flow & 81 & 24 & 14 & Outputs \texttt{1, 2} (\texttt{if/else} + \texttt{else if} chain) \\
+\texttt{02\_if\_no\_else.src} & Control Flow & 50 & 12 & 8 & Outputs \texttt{15} (taken \& untaken single-arm \texttt{if}) \\
+\texttt{03\_while\_sum.src} & Control Flow & 46 & 14 & 46 & Outputs \texttt{55, 6} ($\sum_{i=1}^5 i^2 = 55$) \\
+\texttt{04\_nested\_while\_if.src} & Control Flow & 79 & 24 & 82 & Outputs \texttt{12, 9} (even vs.\ odd sums in $1..6$) \\
+\texttt{01\_proyecto\_2026.src} & Integration & 62 & 19 & 30 & Outputs \texttt{6} (exact \texttt{Proyecto-2026} benchmark) \\
+\texttt{02\_gcd\_factorial.src} & Integration & 118 & 37 & 84 & Outputs \texttt{6, 720, true} ($\gcd(48,18)=6$, $6!=720$) \\
+\texttt{03\_full\_feature\_stress.src} & Integration & 153 & 45 & 113 & Outputs \texttt{999, 10, 55, 100, true} ($F_{10}=55$ + shadowing) \\
+\texttt{01\_undeclared\_var.src} & Negative & 14 & --- & --- & Rejected: \texttt{SemanticError:UNDECLARED\_VARIABLE} (line 4) \\
+\texttt{02\_duplicate\_decl.src} & Negative & 10 & --- & --- & Rejected: \texttt{SemanticError:DUPLICATE\_DECLARATION} (line 4) \\
+\texttt{03\_type\_mismatch.src} & Negative & 19 & --- & --- & Rejected: \texttt{SemanticError:TYPE\_ERROR} (lines 5 \& 6) \\
+\texttt{04\_bad\_condition.src} & Negative & 27 & --- & --- & Rejected: \texttt{SemanticError:INVALID\_CONDITION} (lines 4 \& 7) \\
+\texttt{05\_scope\_leak\_err.src} & Negative & 28 & --- & --- & Rejected: \texttt{SemanticError:UNDECLARED\_VARIABLE} (line 9) \\
+\texttt{06\_lexical\_invalid\_char.src} & Negative & --- & --- & --- & Rejected: \texttt{LexicalError} on \texttt{'@'} (line 3, col 13) \\
+\texttt{07\_syntax\_missing\_semi.src} & Negative & 11 & --- & --- & Rejected: \texttt{SyntaxError} missing \texttt{';'} (line 4, col 1) \\
+\bottomrule
+\end{tabularx}
+\caption{Complete 18-program end-to-end test matrix verified by \texttt{tests/run\_tests.py}.}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}p{1.45in}XX@{}}
+\toprule
+\textbf{Defect Encountered} & \textbf{Root Cause Analysis} & \textbf{Implemented Fix \& Regression Test} \\
+\midrule
+1. Shadowed Variables Clobbering Outer TAC & Emitting raw AST identifier names mapped inner \texttt{\{ int x = -25; \}} to the same \texttt{x} slot as global \texttt{int x = 100;}. & Added per-identifier allocation counter in \texttt{SymbolTableManager} emitting \texttt{x\$1}, \texttt{x\$2} for shadowed bindings (\texttt{03\_full\_feature\_stress.src}). \\
+2. Cascading False-Positive Type Errors & \texttt{x = ghost + 1;} flagged \texttt{ghost} as undeclared and then flagged \texttt{+} due to mismatched dummy type. & Propagated sentinel \texttt{"<error>"} type in \texttt{SemanticAnalyzer} to silence secondary operator diagnostics (\texttt{test\_semantics.py}). \\
+3. Negative Integer Division Discrepancy & Python floor division \texttt{-7 // 2} evaluates to \texttt{-4}, violating C/Java truncation toward zero (\texttt{-3}). & Replaced \texttt{//} with explicit zero check + \texttt{int(left / right)} in \texttt{TACInterpreter} (\texttt{test\_ir\_and\_runtime.py}). \\
+4. Inline Label vs.\ \texttt{:=} Parser Conflict & Naive colon splitting for handout-style \texttt{L1: z := 1} misparsed \texttt{x := 1} as a label prefix. & Added lookahead guard verifying \texttt{:} is not followed by \texttt{=} before registering a label (verified in \path{test_ir_and_runtime.py}). \\
+\bottomrule
+\end{tabularx}
+\caption{Defects discovered during integration and permanent regression fixes.}
+\end{table}
+
+\subsection{Representative End-to-End Transcripts (Expected vs.\ Actual)}
+
+\textbf{Transcript 1 — Valid Course Benchmark (\texttt{examples/proyecto\_2026/program.src}):}
+\begin{lstlisting}[style=minilang]
+$ ./scripts/compile.sh examples/proyecto_2026/program.src --emit-stages examples/proyecto_2026 --run
+Compiled 'examples/proyecto_2026/program.src' -> 'examples/proyecto_2026/program.tac' (62 tokens, 19 TAC instructions, SEMANTIC ANALYSIS: PASSED)
+6
+# Generated examples/proyecto_2026/program.tac:
+x := 1          | L1: t1 := x <= 3       |     t3 := x + 1    | L2: t4 := sum == 6  |     goto L4
+sum := 0        |     ifFalse t1 goto L2 |     x := t3        |     ok := t4        | L3: print 0
+                |     t2 := sum + x      |     goto L1        |     ifFalse ok goto L3 | L4:
+                |     sum := t2          |                    |     print sum       |
+# Expected Output: 6   |   Actual Output (output.txt): 6   [MATCH]
+\end{lstlisting}
+
+\textbf{Transcript 2 — Algorithmic Integration (\texttt{tests/integration/02\_gcd\_factorial.src}):} Computes $\gcd(48, 18) = 6$ via Euclidean subtraction inside a nested \texttt{while}/\texttt{if-else} loop, then computes $6! = 720$ and evaluates \texttt{(a == 6) \&\& (fact == 720) \&\& !(fact < 100)} across 37 TAC instructions and 84 VM steps. \textbf{Expected Output:} \texttt{6}, \texttt{720}, \texttt{true} $\mid$ \textbf{Actual Output:} \texttt{6}, \texttt{720}, \texttt{true} \texttt{[MATCH]}.
+
+\textbf{Transcript 3 — Negative Static Semantic Diagnostics (\texttt{tests/semantic\_err/03\_type\_mismatch.src}):}
+\begin{lstlisting}[style=minilang]
+$ ./scripts/compile.sh tests/semantic_err/03_type_mismatch.src
+Semantic analysis failed with 2 error(s):
+[SemanticError:TYPE_ERROR] at line 5, column 1: Incompatible types in assignment to 'total': expected 'int', got 'bool'
+  Hint: Ensure the right-hand side expression evaluates to 'int'.
+[SemanticError:TYPE_ERROR] at line 6, column 11: Arithmetic operator '+' requires ('int', 'int') operands, got ('int', 'bool')
+  Hint: Ensure both operands of '+' evaluate to 'int'.
+# Expected: Exit code 1, TYPE_ERROR at lines 5 & 6, zero .tac emitted | Actual: Exact match [PASS]
+\end{lstlisting}
+
+\subsection{Edge Cases and Critical Interpretation of Findings}
+\textbf{Edge Cases Verified:} Left-associativity of non-commutative subtraction and division (\texttt{20 - 5 - 3 == 12}, \texttt{24 / 4 / 2 == 3}); right-associative nested unary operators (\texttt{--x + -3}); \texttt{\&\&} binding tighter than \texttt{||} (\texttt{false || true \&\& false == false}); three-level lexical variable shadowing (\texttt{x}, \texttt{x\$1}, \texttt{x\$2}) preserving outer \texttt{x == 100}; block-local scope non-leakage after closing \texttt{\}}; unterminated multi-line comments; malformed numeric identifiers (\texttt{1total}); negative division truncation (\texttt{-7 / 2 == -3}); runtime division-by-zero trap; and infinite-loop step cutoff.
+
+\textbf{Confidence Assessment \& Residual Limitations:} Across all supported Mini-Lang constructs, empirical confidence in functional correctness is very high: every production in $G$, every typing rule in $\Gamma$, and every opcode in \texttt{TACInterpreter} is exercised by both positive golden-file assertions and negative boundary tests. Three residual limitations are consciously bounded by design: (1)~eager TAC lowering of \texttt{\&\&} and \texttt{||} evaluates both operands prior to the boolean operation, meaning guarded expressions with side-effecting runtime traps such as \texttt{x != 0 \&\& (10 / x > 1)} must instead be written using nested \texttt{if (x != 0) \{...\}} statements; (2)~deeply nested expressions beyond $\sim 900$ parentheses are bounded by Python's call-stack recursion limit; and (3)~unoptimized TAC emits one temporary per binary node, trading minimal instruction count for 1-to-1 structural clarity and auditability.
+
+% -------------------------------------------------------------------------
+% SECTION 6. APPLICATION OF TOOLS & ENGINEERING PRACTICE (ABET SO1: APPLY)
+% -------------------------------------------------------------------------
+\section{Application of Tools \& Engineering Practice \textit{(ABET SO1: Apply Resources)}}
+
+\subsection{Compiler Tooling, CLI Wrappers, and Continuous Integration}
+The project applies disciplined software engineering tooling without sacrificing portability:
+\begin{itemize}
+  \item \textbf{Unified CLI Pair (\texttt{scripts/compile.sh|.py} and \texttt{scripts/run.sh|.py}):} Built on \texttt{argparse} with clean POSIX exit codes (\texttt{0} success, \texttt{1} compilation/runtime error, \texttt{2} I/O error), supporting \texttt{-o}, \texttt{-{}-emit-stages}, \texttt{-{}-copy-source}, \texttt{-{}-run}, \texttt{-{}-run-output}, \texttt{-{}-max-steps}, and \texttt{-{}-quiet}.
+  \item \textbf{Automated Regression \& Matrix CI (\texttt{.github/workflows/ci.yml}):} On every push and pull request to \texttt{main} and every \texttt{v*} tag, GitHub Actions provisions Ubuntu runners across a three-version matrix (\textbf{Python~3.9, 3.11, and 3.12}) to run \texttt{unittest discover}, \texttt{tests/run\_tests.py}, and a live CLI diff against \texttt{examples/proyecto\_2026/output.txt}.
+  \item \textbf{Documentation \& Diagram Pipeline:} Publication-grade PDFs are compiled non-interactively via \texttt{pdflatex} (TinyTeX/TeX Live 2026), and architecture diagrams are authored as clean SVG and rendered at $3200\times 1760$ resolution.
+\end{itemize}
+
+\subsection{Version Control Discipline and Milestone Commit History}
+Repository hygiene is enforced via \texttt{.gitignore} (excluding \texttt{\_\_pycache\_\_/}, \texttt{.venv/}, \texttt{.DS\_Store}, LaTeX build intermediates, and course handout PDFs) and structured conventional commits culminating in annotated tag \texttt{v1.0} (Table~8).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Commit} & \textbf{Scope} & \textbf{Commit Summary on Branch \texttt{main}} \\
+\midrule
+\texttt{0632d55} & \texttt{feat(lexer)} & Implement regex maximal-munch scanner with line/column diagnostics \\
+\texttt{769b388} & \texttt{feat(parser)} & Implement unambiguous LL(1) recursive-descent parser and AST nodes \\
+\texttt{6086a01} & \texttt{feat(semantics)} & Add nested lexical symbol tables and static type analyzer \\
+\texttt{941c144} & \texttt{feat(ir)} & Implement deterministic Three-Address Code generator \\
+\texttt{a5b951b} & \texttt{feat(runtime)} & Implement TAC virtual machine and 5-stage pipeline orchestrator \\
+\texttt{926334d} & \texttt{test(suite)} & Add CLI wrappers, CI workflow, 18 E2E programs, and 28 unit tests \\
+\texttt{98e4d21} & \texttt{docs(release)} & Add English READMEs, LaTeX PDFs, pipeline diagrams, and defense deck \\
+\bottomrule
+\end{tabularx}
+\caption{Milestone commit log leading to annotated release tag \texttt{v1.0}.}
+\end{table}
+
+\subsection{Team Process, Role Distribution, and Milestone Board Snapshot}
+Development was coordinated between \textbf{Bruno Garc\'ia Ram\'irez (177613)} and \textbf{Pablo Robles Gaspar (166855)} using frozen JSON/TAC interface schemas, twice-weekly synchronization checkpoints, and automated regression gating before merging stage milestones (Table~9). Individual ABET SO1-M1 analytical reports were authored independently.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}llXc@{}}
+\toprule
+\textbf{Sprint / Milestone} & \textbf{Engineering Owner(s)} & \textbf{Key Deliverables \& Acceptance Gate} & \textbf{Status} \\
+\midrule
+M1: Grammar \& Contracts & Bruno Garc\'ia \& Pablo Robles & Freeze token types, LL(1) CFG, AST JSON \& TAC spec & Done \\
+M2: Lexer \& LL(1) Parser & Bruno Garc\'ia Ram\'irez & \texttt{src/lexer}, \texttt{src/parser}, 16 unit tests passing & Done \\
+M3: Semantics \& Scoping & Pablo Robles \& Bruno Garc\'ia & \texttt{src/semantics}, \texttt{x\$1} slot allocator, negative \texttt{.err} suite & Done \\
+M4: TAC Codegen \& VM & Bruno Garc\'ia Ram\'irez & \texttt{src/ir}, \texttt{src/runtime}, \texttt{pipeline.py}, div/loop guards & Done \\
+M5: CLI, CI \& Golden Suite & Bruno Garc\'ia \& Pablo Robles & \texttt{scripts/*.sh}, \texttt{ci.yml}, 18 E2E + 28 unit checks (\texttt{46/46}) & Done \\
+M6: Release \texttt{v1.0} \& Defense & Independent / Joint Demo & Tagged GitHub release \texttt{v1.0}; individual ABET SO1 reports & Done \\
+\bottomrule
+\end{tabularx}
+\caption{Team engineering workflow, role allocation, and milestone board snapshot.}
+\end{table}
+
+% -------------------------------------------------------------------------
+% SECTION 7. CODE QUALITY & DOCUMENTATION
+% -------------------------------------------------------------------------
+\section{Code Quality \& Documentation}
+
+\subsection{Modular Repository Layout and Documentation Assets}
+The codebase separates each compiler stage into its own package under \texttt{src/} (\texttt{lexer/}, \texttt{parser/}, \texttt{semantics/}, \texttt{ir/}, \texttt{runtime/}), shared diagnostics in \texttt{src/errors.py}, orchestration in \texttt{src/pipeline.py}, thin CLI entry points in \texttt{scripts/}, canonical stage traces in \texttt{examples/proyecto\_2026/}, categorized test suites in \texttt{tests/}, and comprehensive English documentation in \texttt{README.md}, \texttt{docs/language-spec.md}, \texttt{docs/language-spec.pdf}, and \texttt{docs/design-diagram.svg/.png}.
+
+\subsection{Coding Conventions and Commented Source Excerpt}
+All modules adhere to PEP~8 naming, \texttt{from \_\_future\_\_ import annotations} static type hints, immutable \texttt{@dataclass(frozen=True)} tokens/instructions, and concise docstrings. Listing~1 shows the exact 19-line \texttt{\_emit\_while} lowering routine from \path{src/ir/generator.py} ($\le 25$ lines), demonstrating how structured AST loops translate cleanly into labeled TAC blocks.
+
+\begin{lstlisting}[style=minilang, caption={Verbatim loop-lowering excerpt from \texttt{src/ir/generator.py} (lines 136--153).}]
+    def _emit_while(self, stmt: WhileStatement) -> None:
+        start_label = self._new_label()
+        exit_label = self._new_label()
+        self._emit(LabelInstr(label=start_label))
+        cond_operand = self._emit_expression(stmt.condition)
+        self._emit(
+            CondJumpInstr(
+                condition=cond_operand,
+                label=exit_label,
+                jump_if_true=False,
+            )
+        )
+        self._emit_statement(stmt.body)
+        self._emit(GotoInstr(label=start_label))
+        self._emit(LabelInstr(label=exit_label))
+\end{lstlisting}
+
+\subsection{Maintainability Guide: Extending Mini-Lang with a \texttt{for} Loop}
+Because inter-stage interfaces are strictly decoupled, adding a C-style \texttt{for (init; cond; step) \{ body \}} construct requires localized, predictable updates across Stages~1--4 and \textbf{zero modifications} to the Stage~5 TAC Virtual Machine:
+\begin{enumerate}
+  \item \textbf{Stage 1 (\path{src/lexer/tokens.py}):} Add \texttt{FOR} to \texttt{TokenType} and map \texttt{"for"} in \texttt{KEYWORDS}.
+  \item \textbf{Stage 2 (\path{src/parser/}):} Define \texttt{ForStatement(init, condition, step, body)} in \path{ast_nodes.py} and add \texttt{\_parse\_for\_statement()} in \path{parser.py} for \texttt{for (init; cond; step) Block}.
+  \item \textbf{Stage 3 (\path{src/semantics/analyzer.py}):} Push a loop scope via \texttt{enter\_block\_scope()} so loop-header declarations (\texttt{for (int i = 0; ...)}) remain local, verify \texttt{condition} has type \texttt{"bool"}, check \texttt{step} and \texttt{body}, and pop the scope on exit.
+  \item \textbf{Stage 4 (\path{src/ir/generator.py}):} Emit \texttt{init} once, emit \texttt{L\_start:}, evaluate \texttt{cond} and emit \texttt{ifFalse cond goto L\_exit}, emit \texttt{body}, emit \texttt{step}, emit \texttt{goto L\_start}, and emit \texttt{L\_exit:}.
+  \item \textbf{Stage 5 (\path{src/runtime/interpreter.py}):} \textbf{No changes required}---existing \texttt{LabelInstr}, \texttt{CondJumpInstr}, and \texttt{GotoInstr} opcodes execute the lowered \texttt{for} loop natively.
+\end{enumerate}
+
+% -------------------------------------------------------------------------
+% SECTION 8. DEMONSTRATION PLAN (PRESENTATION READINESS)
+% -------------------------------------------------------------------------
+\section{Demonstration Plan (Presentation Readiness)}
+
+\subsection{Live Demo Script: Failure Demo and Valid Execution Demo}
+During the live defense (December 2, Classroom NE-111, 14:00--15:59), two terminal demonstrations prove both fail-fast static error detection and non-trivial end-to-end execution:
+\begin{lstlisting}[style=minilang]
+# DEMO 1 (Failure Demo): Static Semantic Type & Condition Diagnostics (Exit Code 1, Zero TAC Emitted)
+./scripts/compile.sh tests/semantic_err/03_type_mismatch.src
+./scripts/compile.sh tests/semantic_err/04_bad_condition.src
+
+# DEMO 2 (Valid Non-Trivial Execution): Proyecto-2026 Stage Trace + GCD(48,18) & 6! + Full 46-Test Run
+./scripts/compile.sh examples/proyecto_2026/program.src --emit-stages /tmp/demo_stages --run
+cat /tmp/demo_stages/program.tac
+./scripts/compile.sh tests/integration/02_gcd_factorial.src -o /tmp/gcd_fact.tac && ./scripts/run.sh /tmp/gcd_fact.tac
+python3 tests/run_tests.py
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{Failure Demo Focus:} Highlights exact 1-based line/column coordinates (\texttt{line 5, column 1} and \texttt{line 6, column 11} in \texttt{03\_type\_mismatch.src}; \texttt{line 4, column 5} in \texttt{04\_bad\_condition.src}), actionable \texttt{Hint} messages, non-zero exit code (\texttt{1}), and suppression of invalid IR generation.
+  \item \textbf{Valid Demo Focus:} Shows live creation of \texttt{tokens.json}, \texttt{ast.json}, \texttt{semantic.json}, \texttt{program.tac}, and \texttt{output.txt} (\texttt{6}), followed by Euclidean $\gcd(48,18)=6$ and $6!=720$ (\texttt{6, 720, true}) and the $46/46$ automated test summary.
+\end{itemize}
+
+\subsection{Timing and Speaker Allocation (8--10 Minute Defense)}
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}llp{1.65in}X@{}}
+\toprule
+\textbf{Time Window} & \textbf{Slides} & \textbf{Speaker} & \textbf{Segment Content} \\
+\midrule
+0:00 -- 1:45 & Slides 1--2 & Pablo Robles Gaspar & Project scope, boundaries, and Chomsky-hierarchy foundations (Regex/DFA, CFG) \\
+1:45 -- 3:30 & Slides 3--4 & Bruno Garc\'ia Ram\'irez & Braced LL(1) grammar, static typing rules, and 5-stage pipeline architecture \\
+3:30 -- 4:30 & Slide 5 & Pablo Robles Gaspar & TAC instruction set design, toward-zero division, and VM safety guards \\
+4:30 -- 5:45 & Slide 6 & Bruno Garc\'ia Ram\'irez & \textbf{Live Demo 1:} Negative semantic error detection (\texttt{03\_type\_mismatch.src}) \\
+5:45 -- 7:15 & Slide 7 & Pablo Robles Gaspar & \textbf{Live Demo 2:} \texttt{Proyecto-2026} stage trace \& \texttt{02\_gcd\_factorial.src} execution \\
+7:15 -- 9:15 & Slides 8--10 & Bruno Garc\'ia Ram\'irez & 4 integration bugs fixed (\texttt{x\$1} shadowing, etc.), \texttt{46/46} test run, rubric Q\&A \\
+\bottomrule
+\end{tabularx}
+\caption{9-minute 15-second live defense schedule and speaker allocation.}
+\end{table}
+
+% -------------------------------------------------------------------------
+% SECTION 9. REPRODUCIBILITY APPENDIX (REQUIRED)
+% -------------------------------------------------------------------------
+\section{Reproducibility Guide (Exact Environment \& Commands)}
+
+\begin{itemize}
+  \item \textbf{Verified Environment:} macOS (Darwin arm64, Python~3.9.6) and Ubuntu Linux CI (\texttt{ubuntu-latest}, Python~3.9, 3.11, and 3.12); fully compatible with Windows~10/11 PowerShell (\texttt{python} / \texttt{py -3}). Zero third-party Python packages are required to compile, run, or test Mini-Lang.
+  \item \textbf{Golden Inputs \& Diffing Mechanics:} Positive inputs reside in \path{tests/basic/}, \path{tests/control_flow/}, and \path{tests/integration/} (\texttt{*.src}, \texttt{*.tac}, \texttt{*.out}); negative inputs reside in \path{tests/semantic_err/} (\texttt{*.src}, \texttt{*.err}). Calling \texttt{python3 tests/run\_tests.py} compiles every \texttt{.src} in memory, compares actual vs.\ expected \texttt{.tac} and \texttt{.out} artifacts byte-for-byte, verifies negative diagnostic stages/categories/lines, and runs \texttt{unittest} discovery over \path{tests/unit/}.
+  \item \textbf{Tagged Release URL:} \url{https://github.com/garciaramirezbruno897-commits/mini-lang-compiler/tree/v1.0}
+\end{itemize}
+
+\begin{lstlisting}[style=minilang]
+# 1. Clone repository and check out exact release tag v1.0
+git clone https://github.com/garciaramirezbruno897-commits/mini-lang-compiler.git
+cd mini-lang-compiler && git checkout v1.0
+
+# 2. Run all 46 automated checks (macOS / Linux / Windows)
+python3 tests/run_tests.py          # On Windows: python tests/run_tests.py
+
+# 3. Compile, emit all 5 stage artifacts, run VM, and diff against golden output
+python3 scripts/compile.py examples/proyecto_2026/program.src -o /tmp/out.tac --emit-stages /tmp/stages --run
+python3 scripts/run.py /tmp/out.tac -o /tmp/out.txt
+diff -u examples/proyecto_2026/output.txt /tmp/out.txt
+\end{lstlisting}
+
+% -------------------------------------------------------------------------
+% SECTION 10. REFERENCES
+% -------------------------------------------------------------------------
+\section{References}
+
+\begin{enumerate}[label={[\arabic*]}, itemsep=3.5pt]
+  \item A.~V. Aho, M.~S. Lam, R.~Sethi, and J.~D. Ullman, \emph{Compilers: Principles, Techniques, and Tools}, 2nd~ed. Boston, MA, USA: Pearson/Addison-Wesley, 2006.
+  \item K.~D. Cooper and L.~Torczon, \emph{Engineering a Compiler}, 3rd~ed. Cambridge, MA, USA: Morgan Kaufmann, 2022.
+  \item M.~Sipser, \emph{Introduction to the Theory of Computation}, 3rd~ed. Boston, MA, USA: Cengage Learning, 2013.
+  \item J.~E. Hopcroft, R.~Motwani, and J.~D. Ullman, \emph{Introduction to Automata Theory, Languages, and Computation}, 3rd~ed. Boston, MA, USA: Pearson, 2007.
+  \item R.~Nystrom, \emph{Crafting Interpreters}. Genever Benning, 2021.
+  \item J.~N. Hern\'andez Torres, \emph{026-LIS3042-1 Theory of Computation Lecture Notes \& Final Project Specification}, Universidad de las Am\'ericas Puebla (UDLAP), Cholula, Puebla, Mexico, 2026.
+\end{enumerate}
+
+% =========================================================================
+% APPENDICES (EXCLUDED FROM THE 10--15 PAGE MAIN-BODY COUNT)
+% =========================================================================
+\clearpage
+\appendix
+\setcounter{page}{1}
+\renewcommand{\thepage}{A-\arabic{page}}
+
+\section{Complete Unambiguous LL(1) Grammar and Lexical Token Table}
+
+\begin{lstlisting}[style=minilang]
+Program        -> Statement* EOF
+Statement      -> Declaration | Assignment | IfStatement | WhileStatement | PrintStatement | Block
+Declaration    -> Type IDENTIFIER ( "=" Expression )? ";"
+Type           -> "int" | "bool"
+Assignment     -> IDENTIFIER "=" Expression ";"
+Block          -> "{" Statement* "}"
+IfStatement    -> "if" "(" Expression ")" Block ( "else" ( Block | IfStatement ) )?
+WhileStatement -> "while" "(" Expression ")" Block
+PrintStatement -> "print" "(" Expression ")" ";"
+
+Expression     -> LogicalOr
+LogicalOr      -> LogicalAnd ( "||" LogicalAnd )*
+LogicalAnd     -> Equality ( "&&" Equality )*
+Equality       -> Relational ( ( "==" | "!=" ) Relational )*
+Relational     -> Additive ( ( "<" | "<=" | ">" | ">=" ) Additive )*
+Additive       -> Multiplicative ( ( "+" | "-" ) Multiplicative )*
+Multiplicative -> Unary ( ( "*" | "/" ) Unary )*
+Unary          -> ( "!" | "-" ) Unary | Primary
+Primary        -> NUMBER | "true" | "false" | IDENTIFIER | "(" Expression ")"
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}lp{1.95in}Xl@{}}
+\toprule
+\textbf{Lexical Class} & \textbf{TokenType Enum} & \textbf{Regular Expression Pattern} & \textbf{Sample Lexemes} \\
+\midrule
+Keywords & \texttt{INT, BOOL, IF, ELSE, WHILE, PRINT} & \texttt{int|bool|if|else|while|print} & \texttt{int}, \texttt{while} \\
+Boolean Literals & \texttt{TRUE, FALSE} & \texttt{true|false} & \texttt{true}, \texttt{false} \\
+Identifiers & \texttt{IDENTIFIER} & \texttt{[a-zA-Z\_][a-zA-Z0-9\_]*} & \texttt{sum}, \texttt{fib\_curr} \\
+Integer Literals & \texttt{NUMBER} & \texttt{[0-9]+} & \texttt{0}, \texttt{48}, \texttt{720} \\
+Two-Char Ops & \texttt{LESS\_EQUAL, GREATER\_EQUAL, EQUAL, NOT\_EQUAL, AND, OR} & \texttt{<=|>=|==|!=|\&\&|\textbackslash|\textbackslash|} & \texttt{<=}, \texttt{==}, \texttt{\&\&} \\
+Single-Char Ops & \texttt{PLUS, MINUS, STAR, SLASH, LESS, GREATER, NOT, ASSIGN} & \texttt{\textbackslash+|-|\textbackslash*|/|<|>|!|=} & \texttt{+}, \texttt{*}, \texttt{!}, \texttt{=} \\
+Delimiters & \texttt{SEMICOLON, COMMA, LPAREN, RPAREN, LBRACE, RBRACE} & \texttt{;|,|\textbackslash(|\textbackslash)|\textbackslash\{|\textbackslash\}} & \texttt{;}, \texttt{(}, \texttt{\{} \\
+\bottomrule
+\end{tabularx}
+\caption{Complete lexical token table implemented in \texttt{src/lexer/scanner.py}.}
+\end{table}
+
+\section{Three-Address Code (TAC) Instruction Set \& Operational Semantics}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\toprule
+\textbf{Instruction Class} & \textbf{Concrete Syntax} & \textbf{Transition on VM State $\langle \text{PC}, \sigma, \mathcal{O} \rangle$} \\
+\midrule
+Copy / Literal Load & \texttt{dest := src} & $\sigma' = \sigma[\texttt{dest} \mapsto \sem{\texttt{src}}_\sigma]$, $\;\text{PC}' = \text{PC} + 1$ \\
+Binary Arithmetic & \texttt{dest := a (+|-|*|/) b} & $\sigma' = \sigma[\texttt{dest} \mapsto \sem{a}_\sigma \oplus \sem{b}_\sigma]$, $\;\text{PC}' = \text{PC} + 1$ (traps if $\oplus = \texttt{/}$ and $\sem{b}_\sigma = 0$; truncates toward $0$) \\
+Binary Relational/Eq & \texttt{dest := a (<|<=|>|>=|==|!=) b} & $\sigma' = \sigma[\texttt{dest} \mapsto (\sem{a}_\sigma \bowtie \sem{b}_\sigma)]$, $\;\text{PC}' = \text{PC} + 1$ \\
+Binary Logical & \texttt{dest := a (\&\&|||) b} & $\sigma' = \sigma[\texttt{dest} \mapsto (\sem{a}_\sigma \odot \sem{b}_\sigma)]$, $\;\text{PC}' = \text{PC} + 1$ \\
+Prefix Unary & \texttt{dest := !a} $\mid$ \texttt{dest := -a} & $\sigma' = \sigma[\texttt{dest} \mapsto \neg\sem{a}_\sigma \text{ or } -\sem{a}_\sigma]$, $\;\text{PC}' = \text{PC} + 1$ \\
+Label Definition & \texttt{L\_k:} \emph{(or \texttt{L\_k: instr})} & Registers $\mathcal{L}(\texttt{L\_k}) = \text{index}$; zero dynamic execution steps \\
+Unconditional Jump & \texttt{goto L\_k} & $\text{PC}' = \mathcal{L}(\texttt{L\_k})$ \\
+Negated Branch & \texttt{ifFalse c goto L\_k} & $\text{PC}' = \mathcal{L}(\texttt{L\_k})$ if $\sem{c}_\sigma = \texttt{false}$, else $\text{PC} + 1$ \\
+Positive / Rel Branch & \texttt{if c goto L\_k} / \texttt{if a op b goto L\_k} & $\text{PC}' = \mathcal{L}(\texttt{L\_k})$ if condition is \texttt{true}, else $\text{PC} + 1$ \\
+Standard Output & \texttt{print a} & Appends formatted $\sem{a}_\sigma$ line to $\mathcal{O}$; $\;\text{PC}' = \text{PC} + 1$ \\
+\bottomrule
+\end{tabularx}
+\caption{Complete TAC instruction catalog executed by \texttt{TACInterpreter} (\texttt{src/runtime/interpreter.py}).}
+\end{table}
+
+\clearpage
+\section{Complete \texttt{Proyecto-2026} Stage Artifact Excerpts}
+
+\begin{lstlisting}[style=minilang, caption={Source (\texttt{program.src}), Generated TAC (\texttt{program.tac}), and VM Output (\texttt{output.txt}).}]
+// --- examples/proyecto_2026/program.src ---
+int x;
+int sum;
+bool ok;
+x = 1;
+sum = 0;
+while (x <= 3) {
+    sum = sum + x;
+    x = x + 1;
+}
+ok = sum == 6;
+if (ok) { print(sum); } else { print(0); }
+
+# --- examples/proyecto_2026/program.tac (19 instructions) ---
+x := 1
+sum := 0
+L1:
+t1 := x <= 3
+ifFalse t1 goto L2
+t2 := sum + x
+sum := t2
+t3 := x + 1
+x := t3
+goto L1
+L2:
+t4 := sum == 6
+ok := t4
+ifFalse ok goto L3
+print sum
+goto L4
+L3:
+print 0
+L4:
+
+# --- examples/proyecto_2026/output.txt ---
+6
+\end{lstlisting}
+
+\begin{lstlisting}[style=minilang, caption={Verbatim excerpts from \texttt{tokens.json} and \texttt{semantic.json} for \texttt{Proyecto-2026}.}]
+// --- examples/proyecto_2026/tokens.json (first 6 of 62 tokens) ---
+[
+  { "type": "INT",        "value": "int", "line": 1, "column": 1 },
+  { "type": "IDENTIFIER", "value": "x",   "line": 1, "column": 5 },
+  { "type": "SEMICOLON",  "value": ";",   "line": 1, "column": 6 },
+  { "type": "INT",        "value": "int", "line": 2, "column": 1 },
+  { "type": "IDENTIFIER", "value": "sum", "line": 2, "column": 5 },
+  { "type": "SEMICOLON",  "value": ";",   "line": 2, "column": 8 }
+]
+
+// --- examples/proyecto_2026/semantic.json (validation header & annotated while condition) ---
+{
+  "status": "PASSED",
+  "summary": {
+    "undeclared_variables": 0,
+    "duplicate_declarations": 0,
+    "type_errors": 0,
+    "invalid_conditions": 0
+  },
+  "condition_excerpt": {
+    "node": "BinaryExpression",
+    "operator": "<=",
+    "left":  { "node": "Identifier", "name": "x", "storage_name": "x", "inferred_type": "int", "line": 8, "column": 8 },
+    "right": { "node": "IntegerLiteral", "value": 3, "inferred_type": "int", "line": 8, "column": 13 },
+    "inferred_type": "bool",
+    "line": 8,
+    "column": 10
+  }
+}
+\end{lstlisting}
+
+\end{document}
